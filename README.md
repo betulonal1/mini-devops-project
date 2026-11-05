@@ -1,0 +1,57 @@
+# Görev Takip Uygulaması – Automated CI/CD Pipeline
+
+## Proje Tanımı
+Bu proje, basit bir Flask web uygulamasının test, build ve dağıtım süreçlerini
+Git, GitHub Actions, Docker ve bir bulut platformu kullanarak otomatikleştirmeyi
+amaçlar. Uygulama, pipeline'ın üzerinde çalıştığı örnek bir görev listesi
+uygulamasıdır.
+
+## Temel Fonksiyonlar
+1. **Görev ekleme** – Başlık ve isteğe bağlı açıklama ile yeni görev oluşturma
+2. **Görevleri listeleme** – Tüm görevleri oluşturulma tarihine göre görüntüleme
+3. **Görev tamamlama** – Görevi tamamlandı / tamamlanmadı olarak işaretleme
+4. **Görev silme** – Görevi kalıcı olarak silme
+
+## Fonksiyonel Gereksinimler
+- **FR1:** Kullanıcı başlık (zorunlu) ve açıklama (isteğe bağlı) girerek görev ekleyebilmelidir. Boş başlıkla görev oluşturulamamalıdır.
+- **FR2:** Tüm görevler, en yeni en üstte olacak şekilde listelenmelidir.
+- **FR3:** Kullanıcı bir görevin durumunu tamamlandı / tamamlanmadı olarak değiştirebilmelidir.
+- **FR4:** Kullanıcı bir görevi silebilmelidir.
+
+## Fonksiyonel Olmayan Gereksinimler
+- **NFR1:** Her push ve pull request'te otomatik testler çalışmalıdır.
+- **NFR2:** Uygulama Docker container olarak çalışabilmelidir.
+- **NFR3:** Uygulama bir bulut platformunda herkese açık URL ile erişilebilir olmalıdır.
+- **NFR4:** Uygulama sağlık kontrolü (`/health`) ve loglama sağlamalıdır.
+
+## Kullanılan Teknolojiler
+Python 3, Flask, SQLite, pytest, Git, GitHub Actions, Docker, Bulut platformu (6. haftada belirlenecek)
+
+## Proje Yapısı
+```text
+mini-devops-project/
+├── src/                  # Uygulama kaynak kodları
+├── tests/                # Otomatik testler
+├── docs/                 # Mimari ve test notları
+├── .github/workflows/    # GitHub Actions CI/CD
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+## Kurulum ve Çalıştırma
+> Uygulama 2. haftada geliştirildikten sonra güncellenecektir.
+
+```bash
+git clone https://github.com/betulonal1/mini-devops-project.git
+cd mini-devops-project
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python src/app.py
+```
+
+## Bağlantılar
+- Kanban Panosu: KANBAN_LINKI
+- Canlı Uygulama: _(6. haftada eklenecek)_
+- Mimari: [docs/architecture.md](docs/architecture.md)
