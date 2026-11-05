@@ -52,6 +52,6 @@ python src/app.py
 ```
 
 ## Bağlantılar
-- Kanban Panosu: KANBAN_LINKI
+- Kanban Panosu: https://github.com/users/betulonal1/projects/1
 - Canlı Uygulama: _(6. haftada eklenecek)_
 - Mimari: [docs/architecture.md](docs/architecture.md)
