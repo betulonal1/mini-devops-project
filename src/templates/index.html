@@ -16,11 +16,18 @@
     button:hover { background: #1d4ed8; }
     .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
     ul { list-style: none; padding: 0; margin: 0; }
-    li { border-top: 1px solid #e4e7eb; padding: 14px 0; }
+    li { border-top: 1px solid #e4e7eb; padding: 14px 0; display: flex; gap: 12px; align-items: flex-start; }
+    .icerik { flex: 1; min-width: 0; }
     .baslik { font-weight: 600; }
     .aciklama { color: #52606d; margin-top: 4px; }
     .tarih { color: #9aa5b1; font-size: 12px; margin-top: 6px; }
     .bitti .baslik { text-decoration: line-through; color: #9aa5b1; }
+    .islemler { display: flex; gap: 6px; }
+    .islemler button { padding: 6px 10px; font-size: 13px; }
+    .tamamla { background: #16a34a; }
+    .tamamla:hover { background: #15803d; }
+    .geri { background: #6b7280; }
+    .geri:hover { background: #4b5563; }
   </style>
 </head>
 <body>
@@ -43,11 +50,22 @@
       <ul>
         {% for task in tasks %}
           <li class="{{ 'bitti' if task['is_done'] else '' }}">
-            <div class="baslik">{{ task['title'] }}</div>
-            {% if task['description'] %}
-              <div class="aciklama">{{ task['description'] }}</div>
-            {% endif %}
-            <div class="tarih">{{ task['created_at'] }}</div>
+            <div class="icerik">
+              <div class="baslik">{{ task['title'] }}</div>
+              {% if task['description'] %}
+                <div class="aciklama">{{ task['description'] }}</div>
+              {% endif %}
+              <div class="tarih">{{ task['created_at'] }}</div>
+            </div>
+            <div class="islemler">
+              <form method="post" action="{{ url_for('toggle_task', task_id=task['id']) }}">
+                {% if task['is_done'] %}
+                  <button type="submit" class="geri">Geri al</button>
+                {% else %}
+                  <button type="submit" class="tamamla">Tamamla</button>
+                {% endif %}
+              </form>
+            </div>
           </li>
         {% endfor %}
       </ul>

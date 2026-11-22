@@ -74,6 +74,15 @@ def add_task():
     return redirect(url_for("index"))
 
 
+@app.route("/tasks/<int:task_id>/toggle", methods=["POST"])
+def toggle_task(task_id):
+    """Görev tamamlama: tamamlandı / tamamlanmadı durumunu tersine çevirir."""
+    db = get_db()
+    db.execute("UPDATE tasks SET is_done = 1 - is_done WHERE id = ?", (task_id,))
+    db.commit()
+    return redirect(url_for("index"))
+
+
 init_db()
 
 if __name__ == "__main__":
