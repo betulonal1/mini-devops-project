@@ -30,7 +30,9 @@ Python 3, Flask, SQLite, pytest, Git, GitHub Actions, Docker, Bulut platformu (6
 ## Proje Yapısı
 ```text
 mini-devops-project/
-├── src/                  # Uygulama kaynak kodları
+├── src/
+│   ├── app.py            # Flask uygulaması ve route'lar
+│   └── templates/        # HTML şablonları
 ├── tests/                # Otomatik testler
 ├── docs/                 # Mimari ve test notları
 ├── .github/workflows/    # GitHub Actions CI/CD
@@ -40,8 +42,6 @@ mini-devops-project/
 ```
 
 ## Kurulum ve Çalıştırma
-> Uygulama 2. haftada geliştirildikten sonra güncellenecektir.
-
 ```bash
 git clone https://github.com/betulonal1/mini-devops-project.git
 cd mini-devops-project
@@ -50,6 +50,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 python src/app.py
 ```
+
+Uygulama açıldıktan sonra tarayıcıda **http://127.0.0.1:5001** adresine gidin.
 
 ## Bağlantılar
 - Kanban Panosu: https://github.com/users/betulonal1/projects/1
