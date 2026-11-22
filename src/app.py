@@ -83,6 +83,15 @@ def toggle_task(task_id):
     return redirect(url_for("index"))
 
 
+@app.route("/tasks/<int:task_id>/delete", methods=["POST"])
+def delete_task(task_id):
+    """Görev silme: görevi veritabanından kalıcı olarak siler."""
+    db = get_db()
+    db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    db.commit()
+    return redirect(url_for("index"))
+
+
 init_db()
 
 if __name__ == "__main__":

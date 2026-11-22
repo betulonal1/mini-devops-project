@@ -28,6 +28,8 @@
     .tamamla:hover { background: #15803d; }
     .geri { background: #6b7280; }
     .geri:hover { background: #4b5563; }
+    .sil { background: #dc2626; }
+    .sil:hover { background: #b91c1c; }
   </style>
 </head>
 <body>
@@ -64,6 +66,10 @@
                 {% else %}
                   <button type="submit" class="tamamla">Tamamla</button>
                 {% endif %}
+              </form>
+              <form method="post" action="{{ url_for('delete_task', task_id=task['id']) }}"
+                    onsubmit="return confirm('Bu görevi silmek istediğine emin misin?');">
+                <button type="submit" class="sil">Sil</button>
               </form>
             </div>
           </li>
