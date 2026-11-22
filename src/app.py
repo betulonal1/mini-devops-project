@@ -46,7 +46,11 @@ def init_db():
 
 @app.route("/")
 def index():
-    return render_template("index.html", tasks=[])
+    """Görevleri listeleme: en yeni görev en üstte."""
+    tasks = get_db().execute(
+        "SELECT * FROM tasks ORDER BY created_at DESC, id DESC"
+    ).fetchall()
+    return render_template("index.html", tasks=tasks)
 
 
 init_db()
