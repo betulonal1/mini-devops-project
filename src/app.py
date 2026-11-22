@@ -1,9 +1,11 @@
 import os
 import sqlite3
+from datetime import datetime
 
-from flask import Flask, g, render_template
+from flask import Flask, flash, g, redirect, render_template, request, url_for
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "gelistirme-anahtari")
 app.config["DATABASE"] = os.environ.get(
     "DATABASE_PATH",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "tasks.db"),
@@ -51,6 +53,25 @@ def index():
         "SELECT * FROM tasks ORDER BY created_at DESC, id DESC"
     ).fetchall()
     return render_template("index.html", tasks=tasks)
+
+
+@app.route("/tasks", methods=["POST"])
+def add_task():
+    """Görev ekleme: başlık zorunlu, açıklama isteğe bağlı."""
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+
+    if not title:
+        flash("Görev başlığı boş olamaz.")
+        return redirect(url_for("index"))
+
+    db = get_db()
+    db.execute(
+        "INSERT INTO tasks (title, description, created_at) VALUES (?, ?, ?)",
+        (title, description or None, datetime.now().isoformat(timespec="seconds")),
+    )
+    db.commit()
+    return redirect(url_for("index"))
 
 
 init_db()

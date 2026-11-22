@@ -9,6 +9,12 @@
     .kutu { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
     h1 { margin-top: 0; font-size: 26px; }
     .bos { color: #7b8794; text-align: center; padding: 24px 0; }
+    form.ekle { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    input, textarea { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; }
+    textarea { resize: vertical; min-height: 60px; }
+    button { font: inherit; padding: 10px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
     ul { list-style: none; padding: 0; margin: 0; }
     li { border-top: 1px solid #e4e7eb; padding: 14px 0; }
     .baslik { font-weight: 600; }
@@ -20,6 +26,18 @@
 <body>
   <div class="kutu">
     <h1>Görev Takip</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <div class="hata">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form class="ekle" method="post" action="{{ url_for('add_task') }}">
+      <input name="title" placeholder="Görev başlığı" maxlength="200">
+      <textarea name="description" placeholder="Açıklama (isteğe bağlı)" maxlength="1000"></textarea>
+      <button type="submit">Ekle</button>
+    </form>
 
     {% if tasks %}
       <ul>
