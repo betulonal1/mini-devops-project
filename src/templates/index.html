@@ -10,7 +10,9 @@
     h1 { margin-top: 0; font-size: 26px; }
     .bos { color: #7b8794; text-align: center; padding: 24px 0; }
     form.ekle { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-    input, textarea { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; }
+    .satir { display: flex; gap: 8px; }
+    .satir > * { flex: 1; }
+    input, textarea, select { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; }
     textarea { resize: vertical; min-height: 60px; }
     button { font: inherit; padding: 10px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
     button:hover { background: #1d4ed8; }
@@ -22,6 +24,10 @@
     .aciklama { color: #52606d; margin-top: 4px; }
     .tarih { color: #9aa5b1; font-size: 12px; margin-top: 6px; }
     .bitti .baslik { text-decoration: line-through; color: #9aa5b1; }
+    .rozet { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+    .oncelik-yuksek { background: #fde8e8; color: #9b1c1c; }
+    .oncelik-orta { background: #fef3c7; color: #92400e; }
+    .oncelik-dusuk { background: #e0f2fe; color: #075985; }
     .islemler { display: flex; gap: 6px; }
     .islemler button { padding: 6px 10px; font-size: 13px; }
     .tamamla { background: #16a34a; }
@@ -45,7 +51,14 @@
     <form class="ekle" method="post" action="{{ url_for('add_task') }}">
       <input name="title" placeholder="Görev başlığı" maxlength="200">
       <textarea name="description" placeholder="Açıklama (isteğe bağlı)" maxlength="1000"></textarea>
-      <button type="submit">Ekle</button>
+      <div class="satir">
+        <select name="priority" aria-label="Öncelik">
+          {% for key, label in priorities.items() %}
+            <option value="{{ key }}" {% if key == 'orta' %}selected{% endif %}>Öncelik: {{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Ekle</button>
+      </div>
     </form>
 
     {% if tasks %}
@@ -53,7 +66,10 @@
         {% for task in tasks %}
           <li class="{{ 'bitti' if task['is_done'] else '' }}">
             <div class="icerik">
-              <div class="baslik">{{ task['title'] }}</div>
+              <div class="baslik">
+                {{ task['title'] }}
+                <span class="rozet oncelik-{{ task['priority'] }}">{{ priorities.get(task['priority'], 'Orta') }}</span>
+              </div>
               {% if task['description'] %}
                 <div class="aciklama">{{ task['description'] }}</div>
               {% endif %}
