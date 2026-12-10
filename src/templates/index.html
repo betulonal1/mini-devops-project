@@ -39,6 +39,8 @@
     .tamamla:hover { background: #15803d; }
     .geri { background: #6b7280; }
     .geri:hover { background: #4b5563; }
+    .duzenle { display: inline-block; padding: 6px 10px; font-size: 13px; border-radius: 6px; background: #f59e0b; color: #fff; text-decoration: none; }
+    .duzenle:hover { background: #d97706; }
     .sil { background: #dc2626; }
     .sil:hover { background: #b91c1c; }
   </style>
@@ -93,6 +95,7 @@
               </div>
             </div>
             <div class="islemler">
+              <a class="duzenle" href="{{ url_for('edit_task', task_id=task['id']) }}">Düzenle</a>
               <form method="post" action="{{ url_for('toggle_task', task_id=task['id']) }}">
                 {% if task['is_done'] %}
                   <button type="submit" class="geri">Geri al</button>

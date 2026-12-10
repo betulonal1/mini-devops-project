@@ -2,7 +2,7 @@ import os
 import sqlite3
 from datetime import date, datetime
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "gelistirme-anahtari")
@@ -148,6 +148,40 @@ def delete_task(task_id):
     db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     db.commit()
     return redirect(url_for("index"))
+
+
+def get_task_or_404(task_id):
+    """Görevi getirir; yoksa 404 (bulunamadı) hatası verir."""
+    task = get_db().execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    if task is None:
+        abort(404)
+    return task
+
+
+@app.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
+def edit_task(task_id):
+    """Görev düzenleme: başlık, açıklama, öncelik ve son tarih güncellenebilir."""
+    task = get_task_or_404(task_id)
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        priority = parse_priority(request.form.get("priority", ""))
+        due_date = parse_due_date(request.form.get("due_date", ""))
+
+        if not title:
+            flash("Görev başlığı boş olamaz.")
+            return redirect(url_for("edit_task", task_id=task_id))
+
+        db = get_db()
+        db.execute(
+            "UPDATE tasks SET title = ?, description = ?, priority = ?, due_date = ? WHERE id = ?",
+            (title, description or None, priority, due_date, task_id),
+        )
+        db.commit()
+        return redirect(url_for("index"))
+
+    return render_template("edit.html", task=task, priorities=PRIORITIES)
 
 
 init_db()
