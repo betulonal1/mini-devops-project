@@ -1,5 +1,7 @@
 # Görev Takip Uygulaması – Automated CI/CD Pipeline
 
+![CI](https://github.com/betulonal1/mini-devops-project/actions/workflows/ci.yml/badge.svg)
+
 ## Proje Tanımı
 Bu proje, basit bir Flask web uygulamasının test, build ve dağıtım süreçlerini
 Git, GitHub Actions, Docker ve bir bulut platformu kullanarak otomatikleştirmeyi
@@ -52,6 +54,13 @@ python src/app.py
 ```
 
 Uygulama açıldıktan sonra tarayıcıda **http://127.0.0.1:5001** adresine gidin.
+
+## Testleri Çalıştırma
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+Testler her push ve pull request'te GitHub Actions ile otomatik çalışır.
 
 ## Bağlantılar
 - Kanban Panosu: https://github.com/users/betulonal1/projects/1
