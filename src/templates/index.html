@@ -6,28 +6,33 @@
   <title>Görev Takip</title>
   <style>
     body { font-family: -apple-system, Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 40px 16px; color: #1f2933; }
-    .kutu { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .kutu { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
     h1 { margin-top: 0; font-size: 26px; }
     .bos { color: #7b8794; text-align: center; padding: 24px 0; }
     form.ekle { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-    .satir { display: flex; gap: 8px; }
-    .satir > * { flex: 1; }
-    input, textarea, select { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; }
+    .satir { display: flex; gap: 8px; flex-wrap: wrap; }
+    .satir > * { flex: 1; min-width: 140px; }
+    .alan { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #52606d; }
+    input, textarea, select { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; color: #1f2933; }
     textarea { resize: vertical; min-height: 60px; }
     button { font: inherit; padding: 10px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
     button:hover { background: #1d4ed8; }
+    .satir > button { align-self: flex-end; }
     .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
     ul { list-style: none; padding: 0; margin: 0; }
-    li { border-top: 1px solid #e4e7eb; padding: 14px 0; display: flex; gap: 12px; align-items: flex-start; }
+    li { border-top: 1px solid #e4e7eb; padding: 14px 0 14px 10px; display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid transparent; }
+    li.gecikmis { border-left-color: #dc2626; }
     .icerik { flex: 1; min-width: 0; }
     .baslik { font-weight: 600; }
     .aciklama { color: #52606d; margin-top: 4px; }
-    .tarih { color: #9aa5b1; font-size: 12px; margin-top: 6px; }
+    .meta { color: #9aa5b1; font-size: 12px; margin-top: 6px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .meta .son-tarih { color: #52606d; }
     .bitti .baslik { text-decoration: line-through; color: #9aa5b1; }
     .rozet { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
     .oncelik-yuksek { background: #fde8e8; color: #9b1c1c; }
     .oncelik-orta { background: #fef3c7; color: #92400e; }
     .oncelik-dusuk { background: #e0f2fe; color: #075985; }
+    .gecikti { background: #dc2626; color: #fff; }
     .islemler { display: flex; gap: 6px; }
     .islemler button { padding: 6px 10px; font-size: 13px; }
     .tamamla { background: #16a34a; }
@@ -52,11 +57,16 @@
       <input name="title" placeholder="Görev başlığı" maxlength="200">
       <textarea name="description" placeholder="Açıklama (isteğe bağlı)" maxlength="1000"></textarea>
       <div class="satir">
-        <select name="priority" aria-label="Öncelik">
-          {% for key, label in priorities.items() %}
-            <option value="{{ key }}" {% if key == 'orta' %}selected{% endif %}>Öncelik: {{ label }}</option>
-          {% endfor %}
-        </select>
+        <label class="alan">Öncelik
+          <select name="priority">
+            {% for key, label in priorities.items() %}
+              <option value="{{ key }}" {% if key == 'orta' %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="alan">Son tarih (isteğe bağlı)
+          <input type="date" name="due_date">
+        </label>
         <button type="submit">Ekle</button>
       </div>
     </form>
@@ -64,16 +74,23 @@
     {% if tasks %}
       <ul>
         {% for task in tasks %}
-          <li class="{{ 'bitti' if task['is_done'] else '' }}">
+          {% set gecikmis = is_overdue(task['due_date'], task['is_done']) %}
+          <li class="{{ 'bitti' if task['is_done'] else '' }} {{ 'gecikmis' if gecikmis else '' }}">
             <div class="icerik">
               <div class="baslik">
                 {{ task['title'] }}
                 <span class="rozet oncelik-{{ task['priority'] }}">{{ priorities.get(task['priority'], 'Orta') }}</span>
+                {% if gecikmis %}<span class="rozet gecikti">Gecikti</span>{% endif %}
               </div>
               {% if task['description'] %}
                 <div class="aciklama">{{ task['description'] }}</div>
               {% endif %}
-              <div class="tarih">{{ task['created_at'] }}</div>
+              <div class="meta">
+                {% if task['due_date'] %}
+                  <span class="son-tarih">Son tarih: {{ task['due_date'] | tr_tarih }}</span>
+                {% endif %}
+                <span>Eklendi: {{ task['created_at'] | tr_tarih }}</span>
+              </div>
             </div>
             <div class="islemler">
               <form method="post" action="{{ url_for('toggle_task', task_id=task['id']) }}">

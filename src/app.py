@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Flask, flash, g, redirect, render_template, request, url_for
 
@@ -43,13 +43,16 @@ def init_db():
             description TEXT,
             is_done INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL,
-            priority TEXT NOT NULL DEFAULT 'orta'
+            priority TEXT NOT NULL DEFAULT 'orta',
+            due_date TEXT
         )
         """
     )
     columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
     if "priority" not in columns:
         db.execute("ALTER TABLE tasks ADD COLUMN priority TEXT NOT NULL DEFAULT 'orta'")
+    if "due_date" not in columns:
+        db.execute("ALTER TABLE tasks ADD COLUMN due_date TEXT")
     db.commit()
     db.close()
 
@@ -59,21 +62,55 @@ def parse_priority(value):
     return value if value in PRIORITIES else DEFAULT_PRIORITY
 
 
+def parse_due_date(value):
+    """Formdan gelen tarihi (YYYY-AA-GG) doğrular; boş veya geçersizse None döndürür."""
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return None
+
+
+def is_overdue(due_date, is_done, today=None):
+    """Son tarihi geçmiş ve tamamlanmamış görevler gecikmiş sayılır."""
+    if not due_date or is_done:
+        return False
+    today = today or date.today()
+    return date.fromisoformat(due_date) < today
+
+
+@app.template_filter("tr_tarih")
+def tr_tarih(value):
+    """'2026-12-06' -> '06.12.2026', '2026-12-06T20:43:00' -> '06.12.2026 20:43'."""
+    if not value:
+        return ""
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    return dt.strftime("%d.%m.%Y %H:%M") if "T" in value else dt.strftime("%d.%m.%Y")
+
+
 @app.route("/")
 def index():
     """Görevleri listeleme: en yeni görev en üstte."""
     tasks = get_db().execute(
         "SELECT * FROM tasks ORDER BY created_at DESC, id DESC"
     ).fetchall()
-    return render_template("index.html", tasks=tasks, priorities=PRIORITIES)
+    return render_template(
+        "index.html", tasks=tasks, priorities=PRIORITIES, is_overdue=is_overdue
+    )
 
 
 @app.route("/tasks", methods=["POST"])
 def add_task():
-    """Görev ekleme: başlık zorunlu, açıklama isteğe bağlı, öncelik varsayılan Orta."""
+    """Görev ekleme: başlık zorunlu; açıklama ve son tarih isteğe bağlı; öncelik varsayılan Orta."""
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
     priority = parse_priority(request.form.get("priority", ""))
+    due_date = parse_due_date(request.form.get("due_date", ""))
 
     if not title:
         flash("Görev başlığı boş olamaz.")
@@ -81,8 +118,15 @@ def add_task():
 
     db = get_db()
     db.execute(
-        "INSERT INTO tasks (title, description, priority, created_at) VALUES (?, ?, ?, ?)",
-        (title, description or None, priority, datetime.now().isoformat(timespec="seconds")),
+        "INSERT INTO tasks (title, description, priority, due_date, created_at) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (
+            title,
+            description or None,
+            priority,
+            due_date,
+            datetime.now().isoformat(timespec="seconds"),
+        ),
     )
     db.commit()
     return redirect(url_for("index"))
