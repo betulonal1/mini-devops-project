@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Görevi Düzenle</title>
+  <style>
+    body { font-family: -apple-system, Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 40px 16px; color: #1f2933; }
+    .kutu { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    h1 { margin-top: 0; font-size: 24px; }
+    form { display: flex; flex-direction: column; gap: 10px; }
+    .satir { display: flex; gap: 8px; flex-wrap: wrap; }
+    .satir > * { flex: 1; min-width: 140px; }
+    .alan { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #52606d; }
+    input, textarea, select { font: inherit; padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; color: #1f2933; }
+    textarea { resize: vertical; min-height: 80px; }
+    .butonlar { display: flex; gap: 8px; margin-top: 6px; }
+    button, .iptal { font: inherit; padding: 10px 18px; border: 0; border-radius: 6px; cursor: pointer; text-decoration: none; text-align: center; }
+    button { background: #2563eb; color: #fff; }
+    button:hover { background: #1d4ed8; }
+    .iptal { background: #e4e7eb; color: #1f2933; }
+    .iptal:hover { background: #cbd2d9; }
+    .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="kutu">
+    <h1>Görevi Düzenle</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <div class="hata">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('edit_task', task_id=task['id']) }}">
+      <label class="alan">Başlık
+        <input name="title" value="{{ task['title'] }}" maxlength="200">
+      </label>
+      <label class="alan">Açıklama
+        <textarea name="description" maxlength="1000">{{ task['description'] or '' }}</textarea>
+      </label>
+      <div class="satir">
+        <label class="alan">Öncelik
+          <select name="priority">
+            {% for key, label in priorities.items() %}
+              <option value="{{ key }}" {% if key == task['priority'] %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="alan">Son tarih (isteğe bağlı)
+          <input type="date" name="due_date" value="{{ task['due_date'] or '' }}">
+        </label>
+      </div>
+      <div class="butonlar">
+        <button type="submit">Kaydet</button>
+        <a class="iptal" href="{{ url_for('index') }}">İptal</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
