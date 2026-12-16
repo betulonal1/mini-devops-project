@@ -19,6 +19,15 @@
     button:hover { background: #1d4ed8; }
     .satir > button { align-self: flex-end; }
     .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+    .istatistik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .istatistik .kart { background: #f8fafc; border: 1px solid #e4e7eb; border-radius: 8px; padding: 10px; text-align: center; }
+    .istatistik .sayi { display: block; font-size: 22px; font-weight: 700; }
+    .istatistik .etiket { font-size: 12px; color: #52606d; }
+    .istatistik .kart.uyari { background: #fde8e8; border-color: #fca5a5; color: #9b1c1c; }
+    .ilerleme { height: 8px; background: #e4e7eb; border-radius: 999px; overflow: hidden; }
+    .ilerleme .dolu { height: 100%; background: #16a34a; }
+    .ilerleme-yazi { font-size: 12px; color: #52606d; margin: 6px 0 18px; text-align: right; }
+    @media (max-width: 520px) { .istatistik { grid-template-columns: repeat(2, 1fr); } }
     form.filtre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #f8fafc; border: 1px solid #e4e7eb; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
     form.filtre input { flex: 2; min-width: 160px; padding: 8px; }
     form.filtre select { flex: 1; min-width: 120px; padding: 8px; }
@@ -53,6 +62,15 @@
 <body>
   <div class="kutu">
     <h1>Görev Takip</h1>
+
+    <div class="istatistik">
+      <div class="kart"><span class="sayi">{{ stats.total }}</span><span class="etiket">Toplam</span></div>
+      <div class="kart"><span class="sayi">{{ stats.active }}</span><span class="etiket">Aktif</span></div>
+      <div class="kart"><span class="sayi">{{ stats.done }}</span><span class="etiket">Tamamlanan</span></div>
+      <div class="kart {{ 'uyari' if stats.overdue else '' }}"><span class="sayi">{{ stats.overdue }}</span><span class="etiket">Geciken</span></div>
+    </div>
+    <div class="ilerleme"><div class="dolu" style="width: {{ stats.percent }}%"></div></div>
+    <div class="ilerleme-yazi">%{{ stats.percent }} tamamlandı</div>
 
     {% with messages = get_flashed_messages() %}
       {% for message in messages %}

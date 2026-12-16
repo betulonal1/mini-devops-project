@@ -146,3 +146,32 @@ def test_arama_ve_bos_sonuc(client):
 
     bos = client.get("/?q=olmayan-kelime").get_data(as_text=True)
     assert "Filtreye uyan görev bulunamadı." in bos
+
+
+# ---------- İstatistik paneli ----------
+
+def test_istatistik_hesaplama():
+    from app import compute_stats
+    bugun = date(2026, 12, 16)
+    rows = [
+        {"is_done": 1, "due_date": None},
+        {"is_done": 0, "due_date": "2026-12-10"},   # gecikmiş
+        {"is_done": 0, "due_date": "2026-12-20"},   # ileri tarih
+        {"is_done": 1, "due_date": "2026-12-01"},   # tamamlanmış, gecikmiş sayılmaz
+    ]
+    assert compute_stats(rows, today=bugun) == {
+        "total": 4, "done": 2, "active": 2, "overdue": 1, "percent": 50,
+    }
+
+
+def test_bos_listede_istatistik_sifir():
+    from app import compute_stats
+    assert compute_stats([]) == {"total": 0, "done": 0, "active": 0, "overdue": 0, "percent": 0}
+
+
+def test_istatistik_paneli_sayfada(client, app):
+    ekle(client, "Bir")
+    ekle(client, "Iki")
+    client.post(f"/tasks/{gorevler(app)[0]['id']}/toggle")
+    sayfa = client.get("/?durum=aktif").get_data(as_text=True)
+    assert "%50 tamamlandı" in sayfa
