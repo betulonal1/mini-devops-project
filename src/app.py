@@ -93,6 +93,15 @@ def tr_tarih(value):
     return dt.strftime("%d.%m.%Y %H:%M") if "T" in value else dt.strftime("%d.%m.%Y")
 
 
+def compute_stats(rows, today=None):
+    """Toplam, aktif, tamamlanan, geciken görev sayısını ve tamamlanma yüzdesini hesaplar."""
+    total = len(rows)
+    done = sum(1 for r in rows if r["is_done"])
+    overdue = sum(1 for r in rows if is_overdue(r["due_date"], r["is_done"], today))
+    percent = round(done * 100 / total) if total else 0
+    return {"total": total, "done": done, "active": total - done, "overdue": overdue, "percent": percent}
+
+
 STATUSES = {"tumu": "Tüm görevler", "aktif": "Aktif", "tamamlanan": "Tamamlanan"}
 
 
@@ -134,6 +143,7 @@ def index():
 
     sql, params = build_task_query(filters["durum"], filters["oncelik"], filters["q"])
     tasks = get_db().execute(sql, params).fetchall()
+    stats = compute_stats(get_db().execute("SELECT is_done, due_date FROM tasks").fetchall())
     return render_template(
         "index.html",
         tasks=tasks,
@@ -141,6 +151,7 @@ def index():
         statuses=STATUSES,
         filters=filters,
         filters_active=filters_active,
+        stats=stats,
         is_overdue=is_overdue,
     )
 
