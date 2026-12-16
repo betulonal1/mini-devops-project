@@ -114,3 +114,35 @@ def test_gecikme_kontrolu():
     assert is_overdue("2026-12-11", is_done=0, today=bugun) is False   # ileri tarih
     assert is_overdue("2026-12-09", is_done=1, today=bugun) is False   # tamamlanmış
     assert is_overdue(None, is_done=0, today=bugun) is False           # tarihsiz
+
+
+# ---------- Filtreleme ve arama ----------
+
+def test_durum_filtresi(client, app):
+    ekle(client, "Acik gorev")
+    ekle(client, "Biten gorev")
+    biten_id = [g["id"] for g in gorevler(app) if g["title"] == "Biten gorev"][0]
+    client.post(f"/tasks/{biten_id}/toggle")
+
+    aktif = client.get("/?durum=aktif").get_data(as_text=True)
+    assert "Acik gorev" in aktif and "Biten gorev" not in aktif
+
+    tamamlanan = client.get("/?durum=tamamlanan").get_data(as_text=True)
+    assert "Biten gorev" in tamamlanan and "Acik gorev" not in tamamlanan
+
+
+def test_oncelik_filtresi(client):
+    ekle(client, "Acil is", priority="yuksek")
+    ekle(client, "Sakin is", priority="dusuk")
+    sayfa = client.get("/?oncelik=yuksek").get_data(as_text=True)
+    assert "Acil is" in sayfa and "Sakin is" not in sayfa
+
+
+def test_arama_ve_bos_sonuc(client):
+    ekle(client, "Docker kurulumu", description="Hafta 5")
+    ekle(client, "Rapor yaz")
+    sayfa = client.get("/?q=docker").get_data(as_text=True)
+    assert "Docker kurulumu" in sayfa and "Rapor yaz" not in sayfa
+
+    bos = client.get("/?q=olmayan-kelime").get_data(as_text=True)
+    assert "Filtreye uyan görev bulunamadı." in bos

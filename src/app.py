@@ -93,14 +93,55 @@ def tr_tarih(value):
     return dt.strftime("%d.%m.%Y %H:%M") if "T" in value else dt.strftime("%d.%m.%Y")
 
 
+STATUSES = {"tumu": "Tüm görevler", "aktif": "Aktif", "tamamlanan": "Tamamlanan"}
+
+
+def build_task_query(status="tumu", priority="tumu", search=""):
+    """Filtrelere göre SQL sorgusu ve parametrelerini hazırlar."""
+    conditions, params = [], []
+    if status == "aktif":
+        conditions.append("is_done = 0")
+    elif status == "tamamlanan":
+        conditions.append("is_done = 1")
+    if priority in PRIORITIES:
+        conditions.append("priority = ?")
+        params.append(priority)
+    search = (search or "").strip()
+    if search:
+        conditions.append("(title LIKE ? OR description LIKE ?)")
+        params.extend([f"%{search}%", f"%{search}%"])
+
+    sql = "SELECT * FROM tasks"
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY created_at DESC, id DESC"
+    return sql, params
+
+
 @app.route("/")
 def index():
-    """Görevleri listeleme: en yeni görev en üstte."""
-    tasks = get_db().execute(
-        "SELECT * FROM tasks ORDER BY created_at DESC, id DESC"
-    ).fetchall()
+    """Görevleri listeleme: en yeni en üstte; durum, öncelik ve aramaya göre filtrelenebilir."""
+    filters = {
+        "durum": request.args.get("durum", "tumu"),
+        "oncelik": request.args.get("oncelik", "tumu"),
+        "q": request.args.get("q", "").strip(),
+    }
+    if filters["durum"] not in STATUSES:
+        filters["durum"] = "tumu"
+    if filters["oncelik"] not in PRIORITIES:
+        filters["oncelik"] = "tumu"
+    filters_active = filters != {"durum": "tumu", "oncelik": "tumu", "q": ""}
+
+    sql, params = build_task_query(filters["durum"], filters["oncelik"], filters["q"])
+    tasks = get_db().execute(sql, params).fetchall()
     return render_template(
-        "index.html", tasks=tasks, priorities=PRIORITIES, is_overdue=is_overdue
+        "index.html",
+        tasks=tasks,
+        priorities=PRIORITIES,
+        statuses=STATUSES,
+        filters=filters,
+        filters_active=filters_active,
+        is_overdue=is_overdue,
     )
 
 
