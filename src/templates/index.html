@@ -19,6 +19,11 @@
     button:hover { background: #1d4ed8; }
     .satir > button { align-self: flex-end; }
     .hata { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+    form.filtre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #f8fafc; border: 1px solid #e4e7eb; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    form.filtre input { flex: 2; min-width: 160px; padding: 8px; }
+    form.filtre select { flex: 1; min-width: 120px; padding: 8px; }
+    form.filtre button { padding: 8px 14px; }
+    .temizle { color: #52606d; font-size: 13px; }
     ul { list-style: none; padding: 0; margin: 0; }
     li { border-top: 1px solid #e4e7eb; padding: 14px 0 14px 10px; display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid transparent; }
     li.gecikmis { border-left-color: #dc2626; }
@@ -73,6 +78,23 @@
       </div>
     </form>
 
+    <form class="filtre" method="get" action="{{ url_for('index') }}">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Görevlerde ara...">
+      <select name="durum" aria-label="Durum" onchange="this.form.submit()">
+        {% for key, label in statuses.items() %}
+          <option value="{{ key }}" {% if key == filters.durum %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="oncelik" aria-label="Öncelik filtresi" onchange="this.form.submit()">
+        <option value="tumu">Tüm öncelikler</option>
+        {% for key, label in priorities.items() %}
+          <option value="{{ key }}" {% if key == filters.oncelik %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Ara</button>
+      {% if filters_active %}<a class="temizle" href="{{ url_for('index') }}">Temizle</a>{% endif %}
+    </form>
+
     {% if tasks %}
       <ul>
         {% for task in tasks %}
@@ -112,7 +134,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="bos">Henüz görev yok.</p>
+      <p class="bos">{{ "Filtreye uyan görev bulunamadı." if filters_active else "Henüz görev yok." }}</p>
     {% endif %}
   </div>
 </body>
