@@ -25,3 +25,22 @@ jobs:
 
       - name: Testleri çalıştır
         run: pytest -v
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Docker image oluştur
+        run: docker build -t mini-devops-app:${{ github.sha }} .
+
+      - name: Container'ı çalıştırıp kontrol et
+        run: |
+          docker run -d --name app -p 8000:8000 mini-devops-app:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fs http://localhost:8000/ > /dev/null && break; sleep 1; done
+          curl -fs http://localhost:8000/ | grep -q "Görev Takip"
+          echo "Container çalışıyor, sayfa açıldı."
+          docker logs app
