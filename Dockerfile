@@ -24,4 +24,4 @@ USER appuser
 EXPOSE 8000
 
 # Üretim sunucusu (Gunicorn) ile başlat
-CMD ["sh", "-c", "gunicorn --chdir src --bind 0.0.0.0:${PORT} --workers 2 app:app"]
+CMD ["sh", "-c", "gunicorn --chdir src --bind 0.0.0.0:${PORT} --workers 2 --access-logfile - app:app"]

@@ -175,3 +175,23 @@ def test_istatistik_paneli_sayfada(client, app):
     client.post(f"/tasks/{gorevler(app)[0]['id']}/toggle")
     sayfa = client.get("/?durum=aktif").get_data(as_text=True)
     assert "%50 tamamlandı" in sayfa
+
+
+# ---------- Health check ve loglama ----------
+
+def test_health_endpoint(client):
+    cevap = client.get("/health")
+    assert cevap.status_code == 200
+    veri = cevap.get_json()
+    assert veri["status"] == "ok"
+    assert veri["database"] == "ok"
+    assert "version" in veri
+
+
+def test_islemler_loglaniyor(client, caplog):
+    import logging
+    with caplog.at_level(logging.INFO, logger="gorev-takip"):
+        ekle(client, "Loglanacak gorev")
+        client.get("/tasks/9999/edit")
+    assert "Görev eklendi" in caplog.text
+    assert "Bulunamayan görev istendi: id=9999" in caplog.text
