@@ -67,6 +67,15 @@ docker run -d --name mini-devops-app -p 8080:8000 -v mini-devops-data:/app/data 
 ```
 Uygulama **http://localhost:8080** adresinde açılır. Görevler `mini-devops-data` adlı Docker volume'ünde saklanır, container silinse de kaybolmaz.
 
+## CI/CD Pipeline
+Her push ve pull request'te GitHub Actions şu adımları çalıştırır:
+
+1. **Testler:** pytest ile otomatik testler
+2. **Docker image build:** image oluşturulur, container çalıştırılıp sayfa kontrol edilir
+3. **Render'a deploy (CD):** sadece `main` dalında, ilk iki adım başarılıysa çalışır. Render deploy hook'u tetiklenir ve canlı sitenin `/health` adresinde yeni sürümün yayına çıktığı doğrulanır.
+
+Render'da otomatik deploy kapalıdır; deploy yalnızca testler geçtiğinde GitHub Actions tarafından başlatılır. Render ayrıca `/health` adresini health check olarak kullanır.
+
 ## Testleri Çalıştırma
 ```bash
 pip install -r requirements-dev.txt

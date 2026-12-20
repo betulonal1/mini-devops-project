@@ -44,3 +44,31 @@ jobs:
           curl -fs http://localhost:8000/ | grep -q "Görev Takip"
           echo "Container çalışıyor, sayfa açıldı."
           docker logs app
+
+  deploy:
+    name: Render'a deploy (CD)
+    runs-on: ubuntu-latest
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://mini-devops-project-1liz.onrender.com
+    steps:
+      - name: Render deploy hook'unu tetikle
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" > /dev/null && echo "Deploy başlatıldı"
+
+      - name: Yeni sürümün yayına çıkmasını bekle (/health)
+        run: |
+          HEDEF="${GITHUB_SHA::7}"
+          for i in $(seq 1 60); do
+            SURUM=$(curl -fs --max-time 30 https://mini-devops-project-1liz.onrender.com/health \
+              | python3 -c "import sys, json; print(json.load(sys.stdin).get('version', ''))" 2>/dev/null || true)
+            echo "Deneme $i: yayındaki sürüm=${SURUM:-yok}, beklenen=$HEDEF"
+            if [ "$SURUM" = "$HEDEF" ]; then
+              echo "Yeni sürüm yayında ✓"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Yeni sürüm 10 dakika içinde yayına çıkmadı"
+          exit 1
