@@ -55,6 +55,13 @@ python src/app.py
 
 Uygulama açıldıktan sonra tarayıcıda **http://127.0.0.1:5001** adresine gidin.
 
+## Docker ile Çalıştırma
+```bash
+docker build -t mini-devops-app .
+docker run -d --name mini-devops-app -p 8080:8000 -v mini-devops-data:/app/data mini-devops-app
+```
+Uygulama **http://localhost:8080** adresinde açılır. Görevler `mini-devops-data` adlı Docker volume'ünde saklanır, container silinse de kaybolmaz.
+
 ## Testleri Çalıştırma
 ```bash
 pip install -r requirements-dev.txt
