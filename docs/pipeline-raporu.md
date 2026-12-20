@@ -52,7 +52,7 @@ Workflow dosyası: [`.github/workflows/ci.yml`](https://github.com/betulonal1/mi
 | Ölçüt | Değer |
 |---|---|
 | Birleştirilen Pull Request | 14 |
-| Otomatik test (pytest) | 22 tests collected in 0.00s |
+| Otomatik test (pytest) | 22 test |
 | Canlı ortam smoke test kontrolü | 13 |
 | CI/CD çalışması (son 22) | 21 başarılı, 1 başarısız (%95 başarı) |
 | `main` üzerinde başarılı pipeline (deploy dahil) | 10 |

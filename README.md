@@ -50,7 +50,7 @@ mini-devops-project/
 ├── src/
 │   ├── app.py              # Flask uygulaması, route'lar, doğrulama, loglama
 │   └── templates/          # index, edit ve 404 sayfaları
-├── tests/                  # pytest testleri (22 tests collected in 0.00s)
+├── tests/                  # pytest testleri (22 test)
 ├── scripts/
 │   └── smoke_test.py       # Canlı ortam fonksiyonel testi
 ├── docs/                   # Mimari, bulut seçimi, test ve pipeline raporları
