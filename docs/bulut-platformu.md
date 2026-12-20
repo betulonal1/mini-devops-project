@@ -33,3 +33,6 @@ GitHub ile otomatik deploy desteği ve kolay kurulumu nedeniyle seçilmiştir.
 - Plan: Free
 - Port: Render'ın verdiği `PORT` ortam değişkeni (Dockerfile'daki Gunicorn komutu bunu kullanır)
 - Ortam değişkeni: `SECRET_KEY` (Render üzerinde rastgele üretilir)
+
+## Canlı adres
+https://mini-devops-project-1liz.onrender.com
