@@ -27,7 +27,7 @@ uygulamasıdır.
 - **NFR4:** Uygulama sağlık kontrolü (`/health`) ve loglama sağlamalıdır.
 
 ## Kullanılan Teknolojiler
-Python 3, Flask, SQLite, pytest, Git, GitHub Actions, Docker, Bulut platformu (6. haftada belirlenecek)
+Python 3, Flask, SQLite, pytest, Git, GitHub Actions, Docker, Render (bulut platformu)
 
 ## Proje Yapısı
 ```text
@@ -73,3 +73,4 @@ Testler her push ve pull request'te GitHub Actions ile otomatik çalışır.
 - Kanban Panosu: https://github.com/users/betulonal1/projects/1
 - Canlı Uygulama: _(6. haftada eklenecek)_
 - Mimari: [docs/architecture.md](docs/architecture.md)
+- Bulut platformu seçimi: [docs/bulut-platformu.md](docs/bulut-platformu.md)
