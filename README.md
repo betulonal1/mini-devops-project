@@ -2,6 +2,11 @@
 
 ![CI](https://github.com/betulonal1/mini-devops-project/actions/workflows/ci.yml/badge.svg)
 
+## Canlı Uygulama
+🔗 **https://mini-devops-project-1liz.onrender.com**
+
+Render üzerinde Docker ile çalışmaktadır. Ücretsiz plan nedeniyle uzun süre kullanılmazsa ilk açılış ~1 dakika sürebilir.
+
 ## Proje Tanımı
 Bu proje, basit bir Flask web uygulamasının test, build ve dağıtım süreçlerini
 Git, GitHub Actions, Docker ve bir bulut platformu kullanarak otomatikleştirmeyi
@@ -71,6 +76,6 @@ Testler her push ve pull request'te GitHub Actions ile otomatik çalışır.
 
 ## Bağlantılar
 - Kanban Panosu: https://github.com/users/betulonal1/projects/1
-- Canlı Uygulama: _(6. haftada eklenecek)_
+- **Canlı Uygulama:** https://mini-devops-project-1liz.onrender.com
 - Mimari: [docs/architecture.md](docs/architecture.md)
 - Bulut platformu seçimi: [docs/bulut-platformu.md](docs/bulut-platformu.md)
