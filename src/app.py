@@ -1,8 +1,15 @@
+import logging
 import os
 import sqlite3
 from datetime import date, datetime
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, url_for
+
+logging.basicConfig(
+    level=os.environ.get("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("gorev-takip")
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "gelistirme-anahtari")
@@ -181,6 +188,7 @@ def add_task():
         ),
     )
     db.commit()
+    logger.info("Görev eklendi: %r (öncelik=%s, son tarih=%s)", title, priority, due_date)
     return redirect(url_for("index"))
 
 
@@ -190,6 +198,7 @@ def toggle_task(task_id):
     db = get_db()
     db.execute("UPDATE tasks SET is_done = 1 - is_done WHERE id = ?", (task_id,))
     db.commit()
+    logger.info("Görev durumu değişti: id=%s", task_id)
     return redirect(url_for("index"))
 
 
@@ -199,6 +208,7 @@ def delete_task(task_id):
     db = get_db()
     db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     db.commit()
+    logger.info("Görev silindi: id=%s", task_id)
     return redirect(url_for("index"))
 
 
@@ -206,6 +216,7 @@ def get_task_or_404(task_id):
     """Görevi getirir; yoksa 404 (bulunamadı) hatası verir."""
     task = get_db().execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
     if task is None:
+        logger.warning("Bulunamayan görev istendi: id=%s", task_id)
         abort(404)
     return task
 
@@ -231,9 +242,29 @@ def edit_task(task_id):
             (title, description or None, priority, due_date, task_id),
         )
         db.commit()
+        logger.info("Görev düzenlendi: id=%s", task_id)
         return redirect(url_for("index"))
 
     return render_template("edit.html", task=task, priorities=PRIORITIES)
+
+
+@app.route("/health")
+def health():
+    """Sağlık kontrolü: uygulama ve veritabanı çalışıyor mu, hangi sürüm yayında?"""
+    try:
+        get_db().execute("SELECT 1").fetchone()
+        db_status = "ok"
+    except sqlite3.Error:
+        logger.exception("Sağlık kontrolü: veritabanı hatası")
+        db_status = "error"
+    status = "ok" if db_status == "ok" else "error"
+    body = jsonify(
+        status=status,
+        database=db_status,
+        version=os.environ.get("RENDER_GIT_COMMIT", "local")[:7],
+        time=datetime.now().isoformat(timespec="seconds"),
+    )
+    return body, (200 if status == "ok" else 503)
 
 
 init_db()
