@@ -195,3 +195,24 @@ def test_islemler_loglaniyor(client, caplog):
         client.get("/tasks/9999/edit")
     assert "Görev eklendi" in caplog.text
     assert "Bulunamayan görev istendi: id=9999" in caplog.text
+
+
+# ---------- Güvenlik ve iyileştirmeler ----------
+
+def test_guvenlik_basliklari(client):
+    cevap = client.get("/")
+    assert cevap.headers["X-Frame-Options"] == "DENY"
+    assert cevap.headers["X-Content-Type-Options"] == "nosniff"
+    assert cevap.headers["Referrer-Policy"] == "same-origin"
+
+
+def test_cok_uzun_baslik_reddedilir(client, app):
+    cevap = ekle(client, "a" * 201)
+    assert "en fazla 200 karakter" in cevap.get_data(as_text=True)
+    assert len(gorevler(app)) == 0
+
+
+def test_turkce_404_sayfasi(client):
+    cevap = client.get("/olmayan-sayfa")
+    assert cevap.status_code == 404
+    assert "bulunamadı" in cevap.get_data(as_text=True)

@@ -13,6 +13,8 @@ logger = logging.getLogger("gorev-takip")
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "gelistirme-anahtari")
+if "SECRET_KEY" not in os.environ:
+    logger.warning("SECRET_KEY ortam değişkeni tanımlı değil; geliştirme anahtarı kullanılıyor.")
 app.config["DATABASE"] = os.environ.get(
     "DATABASE_PATH",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "tasks.db"),
@@ -62,6 +64,36 @@ def init_db():
         db.execute("ALTER TABLE tasks ADD COLUMN due_date TEXT")
     db.commit()
     db.close()
+
+
+TITLE_MAX = 200
+DESCRIPTION_MAX = 1000
+
+
+def validate_task(title, description):
+    """Görev formunu sunucu tarafında doğrular; hata varsa mesajını, yoksa None döndürür."""
+    if not title:
+        return "Görev başlığı boş olamaz."
+    if len(title) > TITLE_MAX:
+        return f"Görev başlığı en fazla {TITLE_MAX} karakter olabilir."
+    if len(description) > DESCRIPTION_MAX:
+        return f"Açıklama en fazla {DESCRIPTION_MAX} karakter olabilir."
+    return None
+
+
+@app.after_request
+def add_security_headers(response):
+    """Temel güvenlik başlıkları."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
+
+
+@app.errorhandler(404)
+def not_found(error):
+    """Türkçe 404 sayfası."""
+    return render_template("404.html"), 404
 
 
 def parse_priority(value):
@@ -171,8 +203,9 @@ def add_task():
     priority = parse_priority(request.form.get("priority", ""))
     due_date = parse_due_date(request.form.get("due_date", ""))
 
-    if not title:
-        flash("Görev başlığı boş olamaz.")
+    hata = validate_task(title, description)
+    if hata:
+        flash(hata)
         return redirect(url_for("index"))
 
     db = get_db()
@@ -232,8 +265,9 @@ def edit_task(task_id):
         priority = parse_priority(request.form.get("priority", ""))
         due_date = parse_due_date(request.form.get("due_date", ""))
 
-        if not title:
-            flash("Görev başlığı boş olamaz.")
+        hata = validate_task(title, description)
+        if hata:
+            flash(hata)
             return redirect(url_for("edit_task", task_id=task_id))
 
         db = get_db()
